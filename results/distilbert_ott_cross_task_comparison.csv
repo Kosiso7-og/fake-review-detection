@@ -1,0 +1,2 @@
+model,internal_accuracy,cross_task_accuracy,accuracy_decline,cross_task_precision,cross_task_recall,cross_task_f1,cross_task_macro_f1
+DistilBERT,0.8625,0.754,0.10850000000000004,0.8404825737265416,0.627,0.718213058419244,0.7499672213125501

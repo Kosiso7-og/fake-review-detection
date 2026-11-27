@@ -1,0 +1,4 @@
+split,reviews,truthful_reviews,deceptive_reviews
+train,1024,512,512
+validation,256,128,128
+test,320,160,160

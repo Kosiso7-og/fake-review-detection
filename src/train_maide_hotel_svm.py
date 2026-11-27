@@ -1,3 +1,4 @@
+import joblib
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -124,6 +125,21 @@ model.fit(
     X_train_tfidf,
     y_train
 )
+# ---------------------------------------------------------
+# Save trained SVM and TF-IDF vectorizer
+# ---------------------------------------------------------
+
+MODEL_PATH = "models/maide_hotel_svm.joblib"
+VECTORIZER_PATH = "models/maide_hotel_tfidf.joblib"
+
+joblib.dump(model, MODEL_PATH)
+joblib.dump(vectorizer, VECTORIZER_PATH)
+
+print("\nSaved trained SVM model:")
+print(MODEL_PATH)
+
+print("\nSaved TF-IDF vectorizer:")
+print(VECTORIZER_PATH)
 
 # ---------------------------------------------------------
 # Predictions

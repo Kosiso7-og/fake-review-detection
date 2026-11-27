@@ -1,9 +1,36 @@
+# Python environment and cache
 .venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.pytest_cache/
 
+# Datasets and trained models
 data/
 models/
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Frontend dependencies and generated builds
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+
+# Operating system files
 .DS_Store
+Thumbs.db
+
+# Review-level research artifacts
+results/llama_dataset_audit.csv
+results/llama_external_distilbert_predictions.csv
+results/llama_external_error_analysis.csv
+results/llama_external_model_comparison.csv
+results/llama_external_svm_predictions.csv
+results/llama_linguistic_features.csv
+results/llama_maide_similarity_audit.csv
+results/llama_matched_reviews.csv
+# Temporary API testing output
+experiments_api.txt

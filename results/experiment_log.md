@@ -1030,3 +1030,234 @@ These findings suggest that vocabulary-related characteristics warrant further i
 - `src/analyze_llama_linguistic_features.py`
 - `src/analyze_llama_length_controlled_features.py`
 - `src/test_llama_linguistic_significance.py`
+## Cross-Task Generalization from Traditional Deception to AI-Generated Review Detection
+
+### Objective
+
+This experiment investigated whether classical machine learning models trained to distinguish traditional deceptive reviews from truthful reviews could generalize to the detection of AI-generated reviews without additional training or fine-tuning.
+
+### Experimental Methodology
+
+The Deceptive Opinion Spam Corpus was used as the source dataset, while the MAiDE-up English dataset was used as the target evaluation dataset.
+
+The source dataset contained 1,600 reviews, consisting of 800 truthful and 800 deceptive reviews. An 80/20 stratified split with a random seed of 42 produced 1,280 training reviews and 320 internal testing reviews.
+
+The target dataset contained 2,000 reviews, consisting of 1,000 human-written and 1,000 AI-generated reviews.
+
+Four classical machine learning models were evaluated:
+
+- Logistic Regression
+- Linear Support Vector Machine
+- Multinomial Naive Bayes
+- Random Forest
+
+Text representation was performed using TF-IDF with lowercase normalization, English stop-word removal, unigram and bigram features, and a maximum vocabulary size of 20,000 features.
+
+The vectorizer was fitted exclusively on the source training partition. No MAiDE-up reviews were used during model training or feature fitting.
+
+An exact normalized text overlap check identified zero matching reviews between the source training partition and the target evaluation dataset.
+
+### Experimental Results
+
+| Model | Internal Accuracy | Cross-Task Accuracy | Accuracy Decline (Percentage Points) | AI Precision | AI Recall | AI F1-Score |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 88.44% | 55.70% | 32.74 | 71.76% | 18.80% | 29.79% |
+| Linear SVM | 88.44% | 57.55% | 30.89 | 71.03% | 25.50% | 37.53% |
+| Multinomial Naive Bayes | 86.56% | 60.85% | 25.71 | 68.74% | 39.80% | 50.41% |
+| Random Forest | 86.25% | 55.20% | 31.05 | 69.70% | 18.40% | 29.11% |
+
+### Key Findings
+
+All four classical machine learning models experienced substantial declines in classification accuracy when transferred from traditional deception detection to AI-generated review detection. Accuracy declines ranged from 25.71 to 32.74 percentage points.
+
+Multinomial Naive Bayes achieved the highest observed cross-task accuracy of 60.85%, despite achieving lower internal accuracy than Logistic Regression and Linear SVM.
+
+The models demonstrated limited recall for AI-generated reviews. Logistic Regression, Linear SVM, Multinomial Naive Bayes, and Random Forest failed to identify 812, 745, 602, and 816 AI-generated reviews, respectively.
+
+These findings suggest that features learned during traditional deception detection do not necessarily generalize effectively to AI-generated review detection. Strong internal classification performance was not sufficient to establish reliable cross-task transfer.
+
+### Experimental Limitations
+
+Traditional deception and AI authorship represent distinct classification objectives. The operational mapping between truthful and human-written reviews, and between deceptive and AI-generated reviews, was used exclusively to facilitate transfer evaluation. This mapping does not establish that AI-generated reviews are inherently deceptive or that human-written reviews are necessarily truthful.
+
+Differences in dataset collection procedures, writing styles, review characteristics, and labeling objectives may contribute to the observed performance declines.
+
+The exact normalized text overlap check does not eliminate the possibility of semantic similarities or near-duplicate reviews.
+
+Minor differences were observed between the original traditional deception results and the internal evaluations conducted using the standardized cross-task script. The precise cause of these differences was not established. Both sets of results were preserved, and transfer performance declines were calculated using the internal evaluations from the same cross-task experiment.
+
+The experiment was limited to four classical machine learning models. Statistical significance testing of the differences between their transfer performance was not conducted.
+
+### Conclusion
+
+The experimental results demonstrate limited cross-task generalization among the evaluated classical machine learning models. Although all four models performed well on their original traditional deception classification task, their ability to identify AI-generated reviews was substantially weaker.
+
+The findings support the importance of evaluating review classification models beyond their original training tasks and datasets. They also highlight the limitations of treating traditional deception detection and AI-generated content detection as interchangeable classification problems.
+
+### Generated Artifacts
+
+- `src/evaluate_cross_task_generalization.py`
+- `results/cross_task_metrics.csv`
+- `results/cross_task_comparison.csv`
+- `results/cross_task_accuracy_comparison.png`
+- `results/cross_task_logistic_regression_report.csv`
+- `results/cross_task_svm_report.csv`
+- `results/cross_task_naive_bayes_report.csv`
+- `results/cross_task_random_forest_report.csv`
+- `results/cross_task_logistic_regression_confusion_matrix.png`
+- `results/cross_task_svm_confusion_matrix.png`
+- `results/cross_task_naive_bayes_confusion_matrix.png`
+- `results/cross_task_random_forest_confusion_matrix.png`
+## DistilBERT Traditional Deception Detection and Cross-Task Generalization
+
+### Objective
+
+This experiment investigated the performance of a transformer-based model on traditional deceptive review detection and its ability to generalize to AI-generated review detection without additional target-dataset fine-tuning.
+
+The experiment extended the previous classical machine learning cross-task evaluation by introducing DistilBERT as a transformer-based comparison model.
+
+### Dataset Preparation
+
+The Deceptive Opinion Spam Corpus was used as the source dataset. The dataset contained 1,600 reviews, consisting of 800 truthful and 800 deceptive reviews.
+
+A stratified partitioning procedure with a random seed of 42 produced the following dataset partitions:
+
+| Partition | Truthful | Deceptive | Total |
+|---|---:|---:|---:|
+| Training | 512 | 512 | 1,024 |
+| Validation | 128 | 128 | 256 |
+| Testing | 160 | 160 | 320 |
+| Total | 800 | 800 | 1,600 |
+
+The internal test partition was consistent with the test partition used in the classical cross-task generalization experiment.
+
+The MAiDE-up English dataset served as the target evaluation dataset and contained 2,000 reviews, consisting of 1,000 human-written and 1,000 AI-generated reviews.
+
+An exact normalized text overlap check identified zero matching reviews between the source development partition and the target dataset.
+
+### Model Configuration
+
+DistilBERT was initialized from the original `distilbert-base-uncased` pretrained checkpoint rather than an existing model fine-tuned on AI-generated reviews.
+
+The following hyperparameters were maintained from previous transformer experiments:
+
+- Maximum token length: 256
+- Training batch size: 8
+- Evaluation batch size: 8
+- Training epochs: 3
+- Learning rate: 0.00002
+- Weight decay: 0.01
+- Random seed: 42
+- Evaluation strategy: Every epoch
+- Best checkpoint selection metric: Validation F1-score
+
+Training was conducted on a CPU using PyTorch 2.14.0 and completed in approximately 2,095 seconds.
+
+### Training and Validation Results
+
+| Epoch | Validation Loss | Accuracy | Precision | Recall | F1-Score |
+|---|---:|---:|---:|---:|---:|
+| 1 | 0.4418 | 78.91% | 70.79% | 98.44% | 82.35% |
+| 2 | 0.3013 | 87.11% | 83.69% | 92.19% | 87.73% |
+| 3 | 0.3705 | 87.11% | 81.88% | 95.31% | 88.09% |
+
+The checkpoint corresponding to the third epoch was selected because it achieved the highest validation F1-score.
+
+Although validation loss increased between the second and third epochs, validation F1-score improved. The checkpoint selection procedure remained consistent with the predefined experimental configuration.
+
+### Internal Traditional Deception Evaluation
+
+The selected DistilBERT model was evaluated on the held-out internal test partition containing 320 reviews.
+
+The model achieved an accuracy of 86.25%, correctly classifying 276 reviews.
+
+The confusion matrix was:
+
+| Actual / Predicted | Truthful | Deceptive |
+|---|---:|---:|
+| Truthful | 127 | 33 |
+| Deceptive | 11 | 149 |
+
+The model correctly identified 149 of the 160 deceptive reviews.
+
+### Cross-Task Generalization Evaluation
+
+The same trained DistilBERT model was evaluated on the complete MAiDE-up English dataset without additional training or fine-tuning.
+
+The following results were obtained:
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 75.40% |
+| AI Precision | 84.05% |
+| AI Recall | 62.70% |
+| AI F1-Score | 71.82% |
+| Macro F1-Score | 75.00% |
+| Correct Predictions | 1,508 |
+| Incorrect Predictions | 492 |
+
+The cross-task confusion matrix was:
+
+| Actual / Mapped Prediction | Human-Written | AI-Generated |
+|---|---:|---:|
+| Human-Written | 881 | 119 |
+| AI-Generated | 373 | 627 |
+
+The model correctly identified 627 of the 1,000 AI-generated reviews.
+
+### Comparative Cross-Task Results
+
+| Model | Internal Accuracy | Cross-Task Accuracy | Accuracy Decline (Percentage Points) | AI Recall | AI F1-Score |
+|---|---:|---:|---:|---:|---:|
+| Logistic Regression | 88.44% | 55.70% | 32.74 | 18.80% | 29.79% |
+| Linear SVM | 88.44% | 57.55% | 30.89 | 25.50% | 37.53% |
+| Multinomial Naive Bayes | 86.56% | 60.85% | 25.71 | 39.80% | 50.41% |
+| Random Forest | 86.25% | 55.20% | 31.05 | 18.40% | 29.11% |
+| DistilBERT | 86.25% | 75.40% | 10.85 | 62.70% | 71.82% |
+
+### Key Findings
+
+DistilBERT achieved the highest observed cross-task classification accuracy among the five evaluated models.
+
+Although its internal deception classification accuracy was lower than that of Logistic Regression and Linear SVM, it experienced a substantially smaller decline when transferred to AI-generated review detection.
+
+DistilBERT achieved a cross-task accuracy that was 14.55 percentage points higher than Multinomial Naive Bayes, the strongest classical model in the transfer evaluation.
+
+The transformer model also demonstrated higher AI-generated review recall, precision, and F1-score than the evaluated classical models.
+
+These results suggest that pretrained contextual language representations may support stronger transfer between review classification tasks than the TF-IDF representations used by the classical models. However, the experiment does not isolate representation type as the sole cause of the observed performance differences.
+
+### Experimental Limitations
+
+The transformer model was fine-tuned on 1,024 source training reviews, whereas the classical models were trained on 1,280 reviews. This difference resulted from the separate validation partition required for transformer checkpoint selection.
+
+Traditional deception and AI authorship represent different classification objectives. The operational mapping between their respective labels does not establish that AI-generated reviews are inherently deceptive.
+
+The exact normalized text overlap check does not eliminate possible near-duplicate reviews, semantic similarities, or prior exposure during the original language model pretraining process.
+
+Only one DistilBERT training run was conducted for this experiment. Consequently, variability across random seeds was not measured.
+
+Statistical significance testing was not conducted for the observed cross-task performance differences. The comparisons should therefore be interpreted as descriptive experimental findings.
+
+Despite achieving stronger transfer performance, DistilBERT failed to identify 373 AI-generated reviews, demonstrating that substantial generalization limitations remain.
+
+### Conclusion
+
+The results demonstrate that DistilBERT achieved stronger observed cross-task generalization than the evaluated classical machine learning models under the selected experimental conditions.
+
+However, transformer-based models did not consistently outperform classical models across every experimental setting.
+
+The findings reinforce the importance of evaluating review classification models across multiple datasets and classification objectives rather than relying exclusively on internal testing accuracy.
+
+### Generated Artifacts
+
+- `src/train_evaluate_distilbert_ott.py`
+- `models/distilbert-ott/`
+- `results/distilbert_ott_split_summary.csv`
+- `results/distilbert_ott_training_history.csv`
+- `results/distilbert_ott_report.csv`
+- `results/distilbert_ott_confusion_matrix.png`
+- `results/cross_task_distilbert_report.csv`
+- `results/cross_task_distilbert_confusion_matrix.png`
+- `results/distilbert_ott_cross_task_metrics.csv`
+- `results/distilbert_ott_cross_task_comparison.csv`
