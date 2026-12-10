@@ -1,0 +1,13 @@
+condition,model,accuracy,correct_predictions,test_samples,seed
+Original split - string labels,Logistic Regression,0.875,280,320,42
+Original split - string labels,Linear SVM,0.86875,278,320,42
+Original split - string labels,Multinomial Naive Bayes,0.875,280,320,42
+Original split - string labels,Random Forest,0.86875,278,320,42
+Original split - numeric labels,Logistic Regression,0.875,280,320,42
+Original split - numeric labels,Linear SVM,0.86875,278,320,42
+Original split - numeric labels,Multinomial Naive Bayes,0.875,280,320,42
+Original split - numeric labels,Random Forest,0.871875,279,320,42
+Standard split - numeric labels,Logistic Regression,0.884375,283,320,42
+Standard split - numeric labels,Linear SVM,0.884375,283,320,42
+Standard split - numeric labels,Multinomial Naive Bayes,0.865625,277,320,42
+Standard split - numeric labels,Random Forest,0.8625,276,320,42
