@@ -973,3 +973,13 @@ https://github.com/Kosiso7-og/fake-review-detection
 ## Acknowledgments
 
 This project acknowledges the researchers and developers responsible for the original review datasets, pretrained language models, machine learning libraries, and open-source software used throughout the research.
+
+---
+
+## Detailed Reproducibility Guide
+
+For dataset acquisition, SHA-256 integrity verification, trained model
+artifact access, preprocessing commands, experimental reproduction,
+baseline consistency auditing, and application setup, see:
+
+[ReviewGuard Reproducibility Guide](REPRODUCIBILITY.md)
