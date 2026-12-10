@@ -34,3 +34,4 @@ results/llama_maide_similarity_audit.csv
 results/llama_matched_reviews.csv
 # Temporary API testing output
 experiments_api.txt
+results/hotel_cluster_accuracy_differences.csv
